@@ -38,7 +38,7 @@ Crear un flujo mínimo y funcional donde un cliente pueda hacer un pedido, el co
 
 **Backend:**
 - JavaScript
-- Base de datos: MariaDB
+- Base de datos: SupaBase
 
 **Otros:**
 - WhatsApp API para envio de formularios
