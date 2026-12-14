@@ -58,7 +58,11 @@ export function cargarMenu() {
 }
 
 export function guardarMenu(menu) {
-  localStorage.setItem(CLAVE_MENU, JSON.stringify(menu));
+  try {
+    localStorage.setItem(CLAVE_MENU, JSON.stringify(menu));
+  } catch (error) {
+    console.warn("No se pudo guardar una copia local del menú:", error);
+  }
 }
 
 // Escapa los valores dinámicos antes de insertarlos en el HTML.

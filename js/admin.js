@@ -124,11 +124,36 @@ productForm.addEventListener("submit", async evento => {
   const nombre = document.getElementById("product-name").value.trim();
   const descripcion = document.getElementById("product-description").value.trim();
   const precio = Number(document.getElementById("product-price").value);
-  const imagen = document.getElementById("product-image").value.trim() || "https://via.placeholder.com/50";
+  const archivoImagen = document.getElementById("product-image-file").files[0];
+  const urlImagen = document.getElementById("product-image").value.trim();
+  const productoActual = idActual
+    ? menu.flatMap(categoria => categoria.platos).find(plato => String(plato.id) === idActual)
+    : null;
+
+  if (archivoImagen && !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(archivoImagen.type)) {
+    alert("Seleccioná una imagen JPG, PNG, WebP o GIF.");
+    return;
+  }
+
+  if (archivoImagen && archivoImagen.size > 1024 * 1024) {
+    alert("La imagen no puede superar 1 MB.");
+    return;
+  }
 
   if (!nombre || !Number.isFinite(precio) || precio < 0) {
     alert("Completá el nombre y un precio válido.");
     return;
+  }
+
+  let imagen = urlImagen || productoActual?.imagen || "https://via.placeholder.com/50";
+  if (archivoImagen) {
+    try {
+      imagen = await leerImagenComoDataURL(archivoImagen);
+    } catch (error) {
+      console.error("Error al leer la imagen:", error);
+      alert("No se pudo leer la imagen seleccionada.");
+      return;
+    }
   }
 
   try {
@@ -201,7 +226,7 @@ function dibujarPanel() {
   // Guarda una copia actualizada en localStorage por si index.js la lee de ahí
   guardarMenu(menu); 
   // Le avisa a index.js que vuelva a dibujar la vista previa de "Menú actual"
-  window.dispatchEvent(new Event("menuActualizado")); 
+  window.dispatchEvent(new CustomEvent("menuActualizado", { detail: menu }));
 }
 
 function dibujarSelectorCategorias() {
@@ -320,7 +345,7 @@ function editarProducto(id) {
   document.getElementById("product-name").value = platoEncontrado.nombre;
   document.getElementById("product-description").value = platoEncontrado.descripcion;
   document.getElementById("product-price").value = platoEncontrado.precio;
-  document.getElementById("product-image").value = platoEncontrado.imagen.startsWith("https://via.placeholder.com") ? "" : platoEncontrado.imagen;
+  document.getElementById("product-image").value = platoEncontrado.imagen.startsWith("https://via.placeholder.com") || platoEncontrado.imagen.startsWith("data:image/") ? "" : platoEncontrado.imagen;
   
   // Cambiamos el título y mostramos el botón de cancelar
   document.getElementById("product-form-title").textContent = "Editar producto";
@@ -383,6 +408,15 @@ function limpiarFormularioProducto() {
   document.getElementById("product-id").value = "";
   document.getElementById("product-form-title").textContent = "Agregar producto";
   document.getElementById("cancel-edit-button").hidden = true;
+}
+
+function leerImagenComoDataURL(archivo) {
+  return new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.addEventListener("load", () => resolve(lector.result), { once: true });
+    lector.addEventListener("error", () => reject(lector.error), { once: true });
+    lector.readAsDataURL(archivo);
+  });
 }
 
 supabase.auth.onAuthStateChange((_evento, session) => {

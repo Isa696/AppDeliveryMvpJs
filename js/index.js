@@ -107,8 +107,8 @@ window.addEventListener("storage", evento => {
 });
 
 // El panel emite este evento cuando guarda cambios en la misma pestaña.
-window.addEventListener("menuActualizado", () => {
-  menuOlivia = cargarMenu();
+window.addEventListener("menuActualizado", evento => {
+  menuOlivia = evento.detail || cargarMenu();
   renderizarMenu();
 });
 
